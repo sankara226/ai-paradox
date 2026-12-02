@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Paradox Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #f6f3ee; --card: #fffdf9; --ink: #1d1b18; --muted: #6b655c;
+    --line: #e2dcd2; --accent: #c2410c; --accent-ink: #fff; --sel: #fbe7dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161412; --card: #1f1c19; --ink: #f1ece4; --muted: #a39b8f;
+      --line: #36312b; --accent: #f97316; --accent-ink: #161412; --sel: #3a2618; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 "Manrope", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 80px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .lang button { background: none; border: 1px solid var(--line); color: var(--muted);
+    padding: 4px 10px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+  .progress { height: 3px; background: var(--line); border-radius: 2px; margin-bottom: 28px; }
+  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width .3s; }
+  h1, h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1.1; margin: 0 0 12px; }
+  h1 { font-size: 44px; } h2 { font-size: 32px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .q > p { margin: 0 0 12px; font-weight: 500; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts label { flex: 1 1 auto; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+    cursor: pointer; font-size: 14px; text-align: center; min-width: 44px; }
+  .opts input { position: absolute; opacity: 0; pointer-events: none; }
+  .opts label:has(input:checked) { background: var(--sel); border-color: var(--accent); }
+  .opts label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .piece { border-radius: 10px; border: 1px dashed var(--line); padding: 14px; margin-bottom: 14px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .02em; padding: 3px 9px;
+    border-radius: 999px; background: var(--ink); color: var(--bg); margin-bottom: 8px; }
+  .piece small { display: block; color: var(--muted); margin-bottom: 8px; }
+  .piece img { width: 100%; border-radius: 8px; display: block; }
+  .piece blockquote { margin: 0; font-size: 15px; }
+  .sub { font-size: 14px; color: var(--muted); margin: 12px 0 6px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px;
+    padding: 12px 26px; font: inherit; font-weight: 700; cursor: pointer; }
+  button.primary:disabled { opacity: .5; cursor: wait; }
+  .err { color: var(--accent); font-size: 14px; min-height: 20px; margin: 10px 0; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin-bottom: 20px; }
+  .hp { position: absolute; left: -9999px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <strong>AI Paradox</strong>
+    <div class="lang" id="lang"></div>
+  </header>
+  <div class="progress"><i id="bar" style="width:0"></i></div>
+  <div id="app"></div>
+</main>
+<script src="questions.js"></script>
+<script>
+// Paste the Apps Script web app URL here after deploying apps-script/Code.gs
+const ENDPOINT = "PASTE_APPS_SCRIPT_URL_HERE";
+const RESULTS_URL = "https://github.com/sankara226/ai-paradox#results";
+const MIN_SECONDS = 60;
+
+const S = window.SURVEY;
+const params = new URLSearchParams(location.search);
+// The link shared in France uses ?lang=fr and hides the switch. The repo link shows it.
+let lang = params.get("lang") === "en" ? "en" : "fr";
+const showSwitch = !params.has("lang") || params.get("switch") === "1";
+const started = Date.now();
+const answers = {};
+let step = 0;
+
+// Random label per piece, always 2 human and 2 AI, shuffled.
+const labels = ["human", "human", "ai", "ai"].sort(() => Math.random() - 0.5);
+S.blockB.forEach((p, i) => answers[p.id + "_label"] = labels[i]);
+
+const t = k => S.ui[lang][k];
+const app = document.getElementById("app");
+
+function renderLang() {
+  const el = document.getElementById("lang");
+  el.innerHTML = showSwitch ? ["fr", "en"].map(l =>
+    `<button aria-pressed="${l === lang}" data-l="${l}">${l.toUpperCase()}</button>`).join(" ") : "";
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { lang = b.dataset.l; document.documentElement.lang = lang; render(); renderLang(); });
+}
+
+function opts(name, list) {
+  return `<div class="opts">${list.map((o, i) =>
+    `<label><input type="radio" name="${name}" value="${i}" ${answers[name] == i ? "checked" : ""}>${o}</label>`).join("")}</div>`;
+}
+function scale(name, n, ends) {
+  const html = opts(name, Array.from({ length: n }, (_, i) => String(i + 1)));
+  return ends ? html + `<div class="scale-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>` : html;
+}
+function q(text, inner) { return `<div class="q"><p>${text}</p>${inner}</div>`; }
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+const steps = [
+  () => `<h1>${t("title")}</h1><p class="lead">${t("intro")}</p>
+    <label class="consent"><input type="checkbox" id="consent" ${answers.consent ? "checked" : ""}> ${t("consent")}</label>
+    <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">`,
+  () => `<h2>${t("blockA")}</h2>` + S.blockA.map(x => q(x[lang].q,
+    x.type === "scale" ? scale(x.id, 5, [S.scale[lang][0], S.scale[lang][4]]) : opts(x.id, x[lang].o))).join(""),
+  () => `<h2>${t("blockB")}</h2><p class="lead">${t("blockBIntro")}</p>` + S.blockB.map(p => {
+    const c = p[lang], Q = S.blockBQuestions[lang];
+    const tag = answers[p.id + "_label"] === "ai" ? t("labelAI") : t("labelHuman");
+    const media = p.kind === "image" ? `<img src="${p.src}" alt="${esc(c.caption)}">` : `<blockquote>${esc(c.body)}</blockquote>`;
+    return `<div class="q"><div class="piece"><span class="tag">${tag}</span><small>${esc(c.caption)}</small>${media}</div>
+      <p class="sub">${Q.quality}</p>${scale(p.id + "_quality", 7)}
+      <p class="sub">${Q.effort}</p>${scale(p.id + "_effort", 7)}
+      <p class="sub">${Q.share}</p>${opts(p.id + "_share", Q.shareO)}</div>`;
+  }).join(""),
+  () => `<h2>${t("blockC")}</h2><p class="lead">${t("blockCIntro")}</p>` + S.blockC.map(c => {
+    const Q = S.blockCQuestions[lang];
+    return `<div class="q"><div class="piece"><blockquote>${esc(c[lang].body)}</blockquote></div>
+      <p class="sub">${Q.guess}</p>${opts(c.id + "_guess", Q.o)}
+      <p class="sub">${Q.conf}</p>${scale(c.id + "_conf", 5)}</div>`;
+  }).join(""),
+  () => `<h2>${t("blockD")}</h2>` + S.blockD.map(x => q(x[lang].q, opts(x.id, x[lang].o))).join("")
+];
+
+function required() {
+  if (step === 0) return ["consent"];
+  if (step === 1) return S.blockA.map(x => x.id);
+  if (step === 2) return S.blockB.flatMap(p => [p.id + "_quality", p.id + "_effort", p.id + "_share"]);
+  if (step === 3) return S.blockC.flatMap(c => [c.id + "_guess", c.id + "_conf"]);
+  return S.blockD.map(x => x.id);
+}
+
+function collect() {
+  app.querySelectorAll("input[type=radio]:checked").forEach(i => answers[i.name] = Number(i.value));
+  const c = document.getElementById("consent"); if (c) answers.consent = c.checked;
+  const hp = document.getElementById("website"); if (hp && hp.value) answers.hp = 1;
+}
+
+function render() {
+  document.getElementById("bar").style.width = (step / steps.length * 100) + "%";
+  const last = step === steps.length - 1;
+  app.innerHTML = steps[step]() + `<div class="err" id="err"></div>
+    <button class="primary" id="go">${step === 0 ? t("start") : last ? t("submit") : t("next")}</button>`;
+  app.addEventListener("change", collect);
+  document.getElementById("go").onclick = async () => {
+    collect();
+    if (required().some(k => answers[k] === undefined || answers[k] === false)) {
+      document.getElementById("err").textContent = t("required"); return;
+    }
+    if (!last) { step++; render(); scrollTo(0, 0); return; }
+    await send();
+  };
+}
+
+async function send() {
+  const btn = document.getElementById("go"); btn.disabled = true;
+  const seconds = Math.round((Date.now() - started) / 1000);
+  const row = { ...answers, lang, seconds, version: 1 };
+  delete row.consent;
+  // Bots and rushed answers are flagged, not sent.
+  if (row.hp || seconds < MIN_SECONDS) { done(); return; }
+  try {
+    await fetch(ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(row) });
+    try { localStorage.setItem("aip_done", "1"); } catch (e) {}
+    done();
+  } catch (e) { btn.disabled = false; document.getElementById("err").textContent = t("error"); }
+}
+
+function done() {
+  document.getElementById("bar").style.width = "100%";
+  app.innerHTML = `<h1>${t("thanks")}</h1><p>${t("debrief")}</p><p><a href="${RESULTS_URL}">${t("seeResults")}</a></p>`;
+}
+
+let already = false;
+try { already = localStorage.getItem("aip_done") === "1" && !params.has("test"); } catch (e) {}
+renderLang();
+if (already) app.innerHTML = `<h1>${t("thanks")}</h1><p>${t("already")}</p>`; else render();
+</script>
+</body>
+</html>
