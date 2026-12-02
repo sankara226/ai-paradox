@@ -184,6 +184,17 @@ def charts(df: pd.DataFrame, res: dict, figdir: Path) -> None:
     fig.savefig(figdir / "4-mine-vs-theirs.png"); plt.close(fig)
 
 
+def placeholders(n: int, figdir: Path) -> None:
+    """Shown on GitHub and in the PDF until there are enough answers."""
+    figdir.mkdir(parents=True, exist_ok=True)
+    for name in ["1-use-and-feeling", "2-label-penalty", "3-spot-the-ai", "4-mine-vs-theirs"]:
+        fig, ax = plt.subplots(figsize=(7, 1.6))
+        ax.axis("off")
+        ax.text(0.5, 0.5, f"Collecting answers: {n} so far. This chart appears at {MIN_N}.",
+                ha="center", va="center", color=MUTED, fontsize=11)
+        fig.savefig(figdir / f"{name}.png"); plt.close(fig)
+
+
 def pval(p: float) -> str:
     return "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
 
@@ -238,6 +249,8 @@ def main() -> None:
     res = analyse(df) if n >= MIN_N else None
     if res:
         charts(df, res, out / "figures")
+    else:
+        placeholders(n, out / "figures")
     (out / "data" / "results.json").write_text(json.dumps(res or {"n": n}, indent=2))
 
     readme = ROOT / "README.md"

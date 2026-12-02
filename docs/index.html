@@ -84,6 +84,7 @@ S.blockB.forEach((p, i) => answers[p.id + "_label"] = labels[i]);
 
 const t = k => S.ui[lang][k];
 const app = document.getElementById("app");
+app.addEventListener("change", collect);
 
 function renderLang() {
   const el = document.getElementById("lang");
@@ -146,7 +147,6 @@ function render() {
   const last = step === steps.length - 1;
   app.innerHTML = steps[step]() + `<div class="err" id="err"></div>
     <button class="primary" id="go">${step === 0 ? t("start") : last ? t("submit") : t("next")}</button>`;
-  app.addEventListener("change", collect);
   document.getElementById("go").onclick = async () => {
     collect();
     if (required().some(k => answers[k] === undefined || answers[k] === false)) {
