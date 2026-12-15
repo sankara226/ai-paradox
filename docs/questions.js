@@ -103,21 +103,20 @@ window.SURVEY = {
   ],
 
   // Block C: guess the origin. "truth" is known by the analysis only, never shown.
-  // TODO(Josué): c1 and c3 must be written by a real person (you or someone you know), not by AI.
   blockCQuestions: {
     fr: { guess: "Qui l'a écrit ?", o: ["Une personne", "Une IA"], conf: "Sûr de toi ? (1 = pas du tout, 5 = totalement)" },
     en: { guess: "Who wrote it?", o: ["A person", "An AI"], conf: "How sure are you? (1 = not at all, 5 = completely)" }
   },
   blockC: [
     { id: "c1", truth: "human",
-      fr: { body: "TODO : avis client réel écrit par une personne (2 à 3 phrases)." },
-      en: { body: "TODO: real customer review written by a person (2 to 3 sentences)." } },
+      fr: { body: "Salut l'équipe de la Maison Kayser, la dernière fois que je suis venu au sein de votre café comme à mon habitude j'ai décidé de changer ma commande habituelle et prendre un latté zéro calories et un menu avec les pancakes fluffly et le BLT sandwhich cependant j'ai été un peu déçu à cause de la qualité du sandwich j'ai eu de nombreux mots de vendre donc je ne sais pas si c'est une erreur occasionelle mais histoire d'éviter que cela arrive à qui que se soit je laisse ce commentaire." },
+      en: { body: "Hi Maison Kayser team, last time I came to your cafe like I usually do i decided to change my usual order and get a zero calorie latte and a menu with the fluffly pancakes and the BLT sandwhich but i was a bit disappointed because of the quality of the sandwich i had a lot of stomach ache so i dont know if its an occasional mistake but just to avoid this happening to anyone i leave this comment." } },
     { id: "c2", truth: "ai",
       fr: { body: "Ce restaurant est une vraie pépite ! L'ambiance est chaleureuse, le service impeccable et chaque plat est un voyage pour les papilles. Je recommande vivement, une adresse à ne pas manquer !" },
       en: { body: "This restaurant is a true gem! The atmosphere is warm, the service impeccable, and every dish is a journey for the taste buds. Highly recommend, a must-visit spot!" } },
     { id: "c3", truth: "human",
-      fr: { body: "TODO : vraie légende de post écrite par une personne (2 à 3 phrases)." },
-      en: { body: "TODO: real post caption written by a person (2 to 3 sentences)." } },
+      fr: { body: "Hey les gars, avant de dire quoi que ce soit je voulais juste tous vous remercier, ça a été un long chemin de création de contenu avec des jours sombres mais me voilà aujourd'hui avec 1M d'abonnés et je vis de ma passion de partager du contenu fitness et c'est grâce à vous, JE VOUS AIME TROP LES GARS." },
+      en: { body: "Hey guys, before saying anything just want to thank all of you, it's been a long journey of creating content with some dark days but here i am today with 1M followers and living from my passion of sharing fitness content and this is because of you, I LOVE YOU SO MUCH GUYS." } },
     { id: "c4", truth: "ai",
       fr: { body: "Le vrai succès ne se mesure pas à ce que l'on possède, mais à ce que l'on construit chaque jour. Restez concentré, restez humble, et n'oubliez jamais pourquoi vous avez commencé." },
       en: { body: "True success isn't measured by what you own, but by what you build every day. Stay focused, stay humble, and never forget why you started." } }

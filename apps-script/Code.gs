@@ -1,5 +1,7 @@
 // Receives survey answers from docs/index.html and appends one row per response.
 // Setup steps are in apps-script/SETUP.md.
+// Standalone project: opens the sheet by ID (bound editor fails with several Google accounts signed in).
+const SHEET_ID = "1MbjhgZg410nHmVtgjTLf0KkY2-Cd2sNbBhfTVKmSfKw";
 
 const COLUMNS = [
   "received_at", "version", "lang", "seconds",
@@ -20,7 +22,7 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     // Reject anything that is not a plausible response.
     if (data.hp || !(data.seconds >= 60) || !["fr", "en"].includes(data.lang)) return ok();
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("responses");
+    const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName("responses");
     if (sheet.getLastRow() === 0) sheet.appendRow(COLUMNS);
     const row = COLUMNS.map(c => c === "received_at" ? new Date().toISOString().slice(0, 10)
       : (data[c] === undefined ? "" : String(data[c]).slice(0, 10)));
