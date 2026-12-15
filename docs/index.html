@@ -4,62 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Paradox Survey</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;700&display=swap">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <style>
+  /* iOS dark grouped style: system font, inset grouped cards, one blue accent. */
   :root {
-    --bg: #f6f3ee; --card: #fffdf9; --ink: #1d1b18; --muted: #6b655c;
-    --line: #e2dcd2; --accent: #c2410c; --accent-ink: #fff; --sel: #fbe7dc;
+    --bg: #000; --card: #1c1c1e; --fill: #2c2c2e; --fill-2: #3a3a3c;
+    --ink: #fff; --muted: rgb(235 235 245 / .62); --faint: rgb(235 235 245 / .38);
+    --line: rgb(84 84 88 / .55); --accent: #0a84ff; --danger: #ff453a; --ok: #30d158;
+    --ease: cubic-bezier(.32, .72, 0, 1);
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #161412; --card: #1f1c19; --ink: #f1ece4; --muted: #a39b8f;
-      --line: #36312b; --accent: #f97316; --accent-ink: #161412; --sel: #3a2618; }
-  }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { color-scheme: dark; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 16px/1.55 "Manrope", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 80px; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-  .lang button { background: none; border: 1px solid var(--line); color: var(--muted);
-    padding: 4px 10px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; }
-  .lang button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
-  .progress { height: 3px; background: var(--line); border-radius: 2px; margin-bottom: 28px; }
-  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width .3s; }
-  h1, h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1.1; margin: 0 0 12px; }
-  h1 { font-size: 44px; } h2 { font-size: 32px; }
-  p.lead { color: var(--muted); margin: 0 0 24px; }
-  .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-  .q > p { margin: 0 0 12px; font-weight: 500; }
-  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .opts label { flex: 1 1 auto; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
-    cursor: pointer; font-size: 14px; text-align: center; min-width: 44px; }
+    font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+    -webkit-font-smoothing: antialiased; }
+  main { max-width: 600px; margin: 0 auto; padding: 0 16px 120px; }
+
+  /* Top bar: translucent, sticks while scrolling. */
+  .top { position: sticky; top: 0; z-index: 5; margin: 0 -16px; padding: 12px 16px 10px;
+    background: rgb(0 0 0 / .72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+  header { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  header strong { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .count { font-size: 13px; color: var(--faint); margin-left: 8px; font-weight: 500; }
+  .lang { display: inline-flex; background: var(--fill); border-radius: 9px; padding: 2px; }
+  .lang button { background: none; border: 0; color: var(--muted); padding: 4px 12px; border-radius: 7px;
+    font: 600 13px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+  .lang button[aria-pressed="true"] { background: var(--fill-2); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .4); }
+  .progress { height: 4px; background: var(--fill); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width .5s var(--ease); }
+
+  /* Large titles. */
+  h1, h2 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    font-weight: 700; letter-spacing: -.025em; line-height: 1.1; margin: 28px 0 8px; }
+  h1 { font-size: 40px; } h2 { font-size: 32px; }
+  p.lead { color: var(--muted); margin: 0 0 24px; font-size: 17px; }
+  .step { animation: in .45s var(--ease) both; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } }
+
+  /* Question card = inset grouped section. */
+  .q { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .q > p { margin: 0 0 12px; font-weight: 600; font-size: 17px; }
+  .q > p.sub { font-size: 15px; font-weight: 400; color: var(--muted); margin: 22px 0 8px; }
+  .piece + p.sub { margin-top: 16px !important; }
+
+  /* Numeric scales: segmented control. */
+  .opts.seg { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; gap: 0; }
+  .opts.seg label { flex: 1; text-align: center; padding: 7px 0; border-radius: 7px; font-size: 15px; font-weight: 500;
+    color: var(--ink); cursor: pointer; position: relative; transition: background .2s var(--ease), transform .1s; }
+  .opts.seg label + label::before { content: ""; position: absolute; left: 0; top: 25%; height: 50%; width: 1px; background: var(--line); }
+  .opts.seg label:has(input:checked) { background: var(--accent); font-weight: 600; }
+  .opts.seg label:has(input:checked)::before, .opts.seg label:has(input:checked) + label::before { opacity: 0; }
+
+  /* Text choices: list rows with a checkmark. */
+  .opts.list { display: flex; flex-direction: column; margin: 0 -16px -16px; border-top: 1px solid var(--line); }
+  .q > .sub + .opts.list { margin-bottom: 0; border-radius: 0; }
+  .opts.list label { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; min-height: 44px;
+    cursor: pointer; font-size: 17px; transition: background .15s; }
+  .opts.list label + label { box-shadow: inset 16px 0 0 var(--card), inset 0 1px 0 var(--line); }
+  .opts.list label:active { background: var(--fill); }
+  .opts.list label::after { content: ""; width: 18px; height: 10px; border: solid var(--accent); border-width: 0 0 2.5px 2.5px;
+    transform: rotate(-45deg) translate(2px, -3px) scale(.6); opacity: 0; transition: opacity .15s, transform .25s var(--ease); flex: none; }
+  .opts.list label:has(input:checked)::after { opacity: 1; transform: rotate(-45deg) translate(2px, -3px) scale(1); }
+  .opts.list label:has(input:checked) { color: var(--ink); }
+  .opts.list:last-child { border-radius: 0 0 14px 14px; overflow: hidden; }
   .opts input { position: absolute; opacity: 0; pointer-events: none; }
-  .opts label:has(input:checked) { background: var(--sel); border-color: var(--accent); }
-  .opts label:has(input:focus-visible) { outline: 2px solid var(--accent); }
-  .scale-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .piece { border-radius: 10px; border: 1px dashed var(--line); padding: 14px; margin-bottom: 14px; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .02em; padding: 3px 9px;
-    border-radius: 999px; background: var(--ink); color: var(--bg); margin-bottom: 8px; }
-  .piece small { display: block; color: var(--muted); margin-bottom: 8px; }
+  .opts label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--faint); margin-top: 8px; }
+
+  /* Piece shown for judging. */
+  .piece { background: var(--fill); border-radius: 10px; padding: 14px; margin-bottom: 4px; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .tag.ai::before { background: #bf5af2; }
+  .piece small { display: block; color: var(--faint); margin-bottom: 10px; font-size: 13px; }
   .piece img { width: 100%; border-radius: 8px; display: block; }
-  .piece blockquote { margin: 0; font-size: 15px; }
-  .sub { font-size: 14px; color: var(--muted); margin: 12px 0 6px; }
-  button.primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px;
-    padding: 12px 26px; font: inherit; font-weight: 700; cursor: pointer; }
+  .piece blockquote { margin: 0; font-size: 16px; line-height: 1.5; }
+
+  /* Consent: iOS switch row. */
+  .consent { display: flex; gap: 16px; align-items: center; justify-content: space-between; background: var(--card);
+    border-radius: 14px; padding: 14px 16px; font-size: 15px; color: var(--muted); margin-bottom: 20px; cursor: pointer; }
+  .consent input { appearance: none; -webkit-appearance: none; flex: none; width: 51px; height: 31px; border-radius: 16px;
+    background: var(--fill-2); position: relative; cursor: pointer; transition: background .25s; margin: 0; }
+  .consent input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .3); transition: transform .3s var(--ease); }
+  .consent input:checked { background: var(--ok); }
+  .consent input:checked::after { transform: translateX(20px); }
+  .consent input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Bottom action bar. */
+  .actions { position: sticky; bottom: 0; margin: 8px -16px 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+    background: linear-gradient(rgb(0 0 0 / 0), #000 35%); }
+  button.primary { width: 100%; min-height: 50px; background: var(--accent); color: #fff; border: 0; border-radius: 14px;
+    font: 600 17px/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; cursor: pointer; transition: transform .12s, opacity .2s; }
+  button.primary:active { transform: scale(.98); }
   button.primary:disabled { opacity: .5; cursor: wait; }
-  .err { color: var(--accent); font-size: 14px; min-height: 20px; margin: 10px 0; }
-  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin-bottom: 20px; }
+  .err { color: var(--danger); font-size: 15px; min-height: 0; margin: 0 0 10px; text-align: center; }
+  .err:empty { display: none; }
   .hp { position: absolute; left: -9999px; }
-  a { color: var(--accent); }
+  a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .done p { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (max-width: 380px) { h1 { font-size: 34px; } h2 { font-size: 28px; } .opts.seg label { font-size: 14px; } }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <strong>AI Paradox</strong>
-    <div class="lang" id="lang"></div>
-  </header>
-  <div class="progress"><i id="bar" style="width:0"></i></div>
+  <div class="top">
+    <header>
+      <strong>AI Paradox<span class="count" id="count"></span></strong>
+      <div class="lang" id="lang"></div>
+    </header>
+    <div class="progress" role="progressbar" aria-label="Progression"><i id="bar" style="width:0"></i></div>
+  </div>
   <div id="app"></div>
 </main>
 <script src="questions.js"></script>
@@ -93,12 +152,12 @@ function renderLang() {
   el.querySelectorAll("button").forEach(b => b.onclick = () => { lang = b.dataset.l; document.documentElement.lang = lang; render(); renderLang(); });
 }
 
-function opts(name, list) {
-  return `<div class="opts">${list.map((o, i) =>
+function opts(name, list, kind = "list") {
+  return `<div class="opts ${kind}" role="radiogroup">${list.map((o, i) =>
     `<label><input type="radio" name="${name}" value="${i}" ${answers[name] == i ? "checked" : ""}>${o}</label>`).join("")}</div>`;
 }
 function scale(name, n, ends) {
-  const html = opts(name, Array.from({ length: n }, (_, i) => String(i + 1)));
+  const html = opts(name, Array.from({ length: n }, (_, i) => String(i + 1)), "seg");
   return ends ? html + `<div class="scale-ends"><span>${ends[0]}</span><span>${ends[1]}</span></div>` : html;
 }
 function q(text, inner) { return `<div class="q"><p>${text}</p>${inner}</div>`; }
@@ -106,7 +165,7 @@ function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 const steps = [
   () => `<h1>${t("title")}</h1><p class="lead">${t("intro")}</p>
-    <label class="consent"><input type="checkbox" id="consent" ${answers.consent ? "checked" : ""}> ${t("consent")}</label>
+    <label class="consent"><span>${t("consent")}</span><input type="checkbox" role="switch" id="consent" ${answers.consent ? "checked" : ""}></label>
     <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">`,
   () => `<h2>${t("blockA")}</h2>` + S.blockA.map(x => q(x[lang].q,
     x.type === "scale" ? scale(x.id, 5, [S.scale[lang][0], S.scale[lang][4]]) : opts(x.id, x[lang].o))).join(""),
@@ -114,7 +173,7 @@ const steps = [
     const c = p[lang], Q = S.blockBQuestions[lang];
     const tag = answers[p.id + "_label"] === "ai" ? t("labelAI") : t("labelHuman");
     const media = p.kind === "image" ? `<img src="${p.src}" alt="${esc(c.caption)}">` : `<blockquote>${esc(c.body)}</blockquote>`;
-    return `<div class="q"><div class="piece"><span class="tag">${tag}</span><small>${esc(c.caption)}</small>${media}</div>
+    return `<div class="q"><div class="piece"><span class="tag ${answers[p.id + "_label"]}">${tag}</span><small>${esc(c.caption)}</small>${media}</div>
       <p class="sub">${Q.quality}</p>${scale(p.id + "_quality", 7)}
       <p class="sub">${Q.effort}</p>${scale(p.id + "_effort", 7)}
       <p class="sub">${Q.share}</p>${opts(p.id + "_share", Q.shareO)}</div>`;
@@ -145,8 +204,9 @@ function collect() {
 function render() {
   document.getElementById("bar").style.width = (step / steps.length * 100) + "%";
   const last = step === steps.length - 1;
-  app.innerHTML = steps[step]() + `<div class="err" id="err"></div>
-    <button class="primary" id="go">${step === 0 ? t("start") : last ? t("submit") : t("next")}</button>`;
+  const c = document.getElementById("count"); c.textContent = step ? ` · ${step}/${steps.length - 1}` : "";
+  app.innerHTML = `<div class="step">${steps[step]()}</div><div class="actions"><div class="err" id="err" role="alert"></div>
+    <button class="primary" id="go">${step === 0 ? t("start") : last ? t("submit") : t("next")}</button></div>`;
   document.getElementById("go").onclick = async () => {
     collect();
     if (required().some(k => answers[k] === undefined || answers[k] === false)) {
@@ -173,7 +233,8 @@ async function send() {
 
 function done() {
   document.getElementById("bar").style.width = "100%";
-  app.innerHTML = `<h1>${t("thanks")}</h1><p>${t("debrief")}</p><p><a href="${RESULTS_URL}">${t("seeResults")}</a></p>`;
+  document.getElementById("count").textContent = "";
+  app.innerHTML = `<div class="step done"><h1>${t("thanks")}</h1><p>${t("debrief")}</p><p><a href="${RESULTS_URL}">${t("seeResults")}</a></p></div>`;
 }
 
 let already = false;
