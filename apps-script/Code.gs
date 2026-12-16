@@ -12,8 +12,10 @@ const COLUMNS = [
   "b3_label", "b3_quality", "b3_effort", "b3_share",
   "b4_label", "b4_quality", "b4_effort", "b4_share",
   "c1_guess", "c1_conf", "c2_guess", "c2_conf", "c3_guess", "c3_conf", "c4_guess", "c4_conf",
-  "d1_age", "d2_status", "d3_country"
+  "d1_age", "d2_status", "d3_country", "e1_why"
 ];
+// Free-text answers keep up to 500 characters, everything else 10.
+const LONG = ["e1_why"];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -25,7 +27,7 @@ function doPost(e) {
     const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName("responses");
     if (sheet.getLastRow() === 0) sheet.appendRow(COLUMNS);
     const row = COLUMNS.map(c => c === "received_at" ? new Date().toISOString().slice(0, 10)
-      : (data[c] === undefined ? "" : String(data[c]).slice(0, 10)));
+      : (data[c] === undefined ? "" : String(data[c]).slice(0, LONG.includes(c) ? 500 : 10)));
     sheet.appendRow(row);
     return ok();
   } catch (err) {

@@ -21,10 +21,10 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parent.parent
 MIN_N = 30  # below this, no results are shown in the essay
-PIECES = ["b1", "b2", "b3", "b4"]
-GUESSES = {"c1": "human", "c2": "ai", "c3": "human", "c4": "ai"}  # guess index 0 = person, 1 = AI
+# Version 3 dropped b1 and c2 (b1 rated low whatever the label, c2 too easy). Older rows keep them but are ignored.
+PIECES = ["b2", "b3", "b4"]
+GUESSES = {"c1": "human", "c3": "human", "c4": "ai"}  # guess index 0 = person, 1 = AI
 USE = ["Never", "Monthly", "Weekly", "Daily"]
-FEEL = ["Excited", "Worried", "Both equally", "Neither"]
 
 INK, MUTED, HUMAN, AI = "#1d1b18", "#6b655c", "#3f6e8c", "#c2410c"
 plt.rcParams.update({
@@ -51,26 +51,19 @@ def fake_data(n: int) -> pd.DataFrame:
     rng = np.random.default_rng(7)
     rows = []
     for _ in range(n):
-        r = {"received_at": "2026-12-02", "version": 1, "lang": rng.choice(["fr", "en"], p=[.8, .2]),
+        r = {"received_at": "2026-12-02", "version": 3, "lang": rng.choice(["fr", "en"], p=[.8, .2]),
              "seconds": int(rng.integers(90, 600))}
-        for k in ["a1_use", "a3_feeling"]:
-            r[k] = int(rng.integers(0, 4))
-        for k in ["a2_recommend", "a8_suspected"]:
-            r[k] = int(rng.integers(0, 2))
-        for k in ["a4_like_less", "a5_tired", "a6_ok_me", "a7_ok_others", "a9_confident"]:
+        r["a1_use"] = int(rng.integers(0, 4))
+        for k in ["a4_like_less", "a6_ok_me", "a7_ok_others", "a9_confident"]:
             r[k] = int(rng.integers(0, 5))
-        labels = rng.permutation(["human", "human", "ai", "ai"])
+        labels = rng.permutation(["human", "ai", rng.choice(["human", "ai"])])
         for p, lab in zip(PIECES, labels):
             pen = 0.6 if lab == "ai" else 0
             r[p + "_label"] = lab
             r[p + "_quality"] = int(np.clip(round(rng.normal(3.4 - pen, 1.3)), 0, 6))
-            r[p + "_effort"] = int(np.clip(round(rng.normal(3.2 - 2 * pen, 1.3)), 0, 6))
-            r[p + "_share"] = int(rng.random() < (0.55 + pen / 2))  # 0 = yes
         for c in GUESSES:
             r[c + "_guess"] = int(rng.integers(0, 2))
-            r[c + "_conf"] = int(rng.integers(0, 5))
-        for k, m in [("d1_age", 5), ("d2_status", 5), ("d3_country", 5)]:
-            r[k] = int(rng.integers(0, m))
+        r["d1_age"] = int(rng.integers(0, 5))
         rows.append(r)
     return pd.DataFrame(rows)
 
@@ -81,14 +74,13 @@ def to_long(df: pd.DataFrame) -> pd.DataFrame:
     for p in PIECES:
         parts.append(pd.DataFrame({
             "rid": df.index, "piece": p, "label": df[p + "_label"],
-            "quality": df[p + "_quality"] + 1, "effort": df[p + "_effort"] + 1,
-            "share": (df[p + "_share"] == 0).astype(int),
+            "quality": df[p + "_quality"] + 1,
         }))
     return pd.concat(parts, ignore_index=True)
 
 
 def paired(long: pd.DataFrame, col: str) -> dict:
-    """Each person rated 2 pieces under each label, so compare their own averages."""
+    """Each person rated pieces under both labels, so compare their own averages."""
     m = long.pivot_table(index="rid", columns="label", values=col, aggfunc="mean").dropna()
     diff = m["human"] - m["ai"]
     t, p = stats.ttest_1samp(diff, 0) if len(diff) > 1 else (np.nan, np.nan)
@@ -102,19 +94,11 @@ def analyse(df: pd.DataFrame) -> dict:
     res = {"updated": date.today().isoformat(), "n": int(len(df)),
            "n_fr": int((df["lang"] == "fr").sum()), "n_en": int((df["lang"] == "en").sum())}
     res["use_weekly_pct"] = round(100 * (df["a1_use"] >= 2).mean())
-    res["recommended_pct"] = round(100 * (df["a2_recommend"] == 0).mean())
-    res["worried_pct"] = round(100 * (df["a3_feeling"] == 1).mean())
-    res["excited_pct"] = round(100 * (df["a3_feeling"] == 0).mean())
-    res["tired_pct"] = round(100 * (df["a5_tired"] >= 3).mean())
     res["like_less_pct"] = round(100 * (df["a4_like_less"] >= 3).mean())
-    res["suspected_pct"] = round(100 * (df["a8_suspected"] == 0).mean())
     res["confident_pct"] = round(100 * (df["a9_confident"] >= 3).mean())
     res["users_who_like_less_pct"] = round(100 * (df.loc[df["a1_use"] >= 2, "a4_like_less"] >= 3).mean())
 
-    for col in ["quality", "effort"]:
-        res[col] = paired(long, col)
-    share = long.groupby("label")["share"].mean()
-    res["share"] = {"human": round(100 * share.get("human", 0)), "ai": round(100 * share.get("ai", 0))}
+    res["quality"] = paired(long, "quality")
 
     correct = pd.DataFrame({c: (df[c + "_guess"] == (1 if truth == "ai" else 0)) for c, truth in GUESSES.items()})
     res["spot_accuracy_pct"] = round(100 * correct.values.mean())
@@ -135,9 +119,8 @@ def charts(df: pd.DataFrame, res: dict, figdir: Path) -> None:
     figdir.mkdir(parents=True, exist_ok=True)
     n = res["n"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), gridspec_kw={"wspace": 0.55})
-    for ax, col, names, title in [(axes[0], "a1_use", USE, "How often people use AI"),
-                                  (axes[1], "a3_feeling", FEEL, "How AI makes people feel")]:
+    fig, ax = plt.subplots(figsize=(7, 3.2))
+    for col, names, title in [("a1_use", USE, "How often people use AI")]:
         pct = df[col].value_counts(normalize=True).reindex(range(len(names)), fill_value=0) * 100
         ax.barh(names, pct, color=[MUTED] * len(names))
         ax.invert_yaxis(); ax.set_title(title, loc="left", fontsize=12); ax.set_xlabel("% of respondents")
@@ -148,7 +131,7 @@ def charts(df: pd.DataFrame, res: dict, figdir: Path) -> None:
     fig.savefig(figdir / "1-use-and-feeling.png"); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(7, 3.4))
-    metrics = [("Quality (1-7)", res["quality"]), ("Effort (1-7)", res["effort"])]
+    metrics = [("Quality (1-7)", res["quality"])]
     x = np.arange(len(metrics)); w = 0.36
     for off, key, color, name in [(-w / 2, "human", HUMAN, 'Labeled "made by a person"'),
                                   (w / 2, "ai", AI, 'Labeled "made with AI"')]:
@@ -158,7 +141,7 @@ def charts(df: pd.DataFrame, res: dict, figdir: Path) -> None:
     ax.set_xticks(x, [m for m, _ in metrics]); ax.set_ylim(1, 7)
     ax.set_title("Same content, different label", loc="left", fontsize=12)
     ax.legend(frameon=False, fontsize=9, loc="upper right")
-    fig.text(0, -0.04, f"n = {n}, each person rated 4 identical pieces with random labels", color=MUTED, fontsize=9)
+    fig.text(0, -0.04, f"n = {n}, each person rated 3 identical pieces with random labels", color=MUTED, fontsize=9)
     fig.savefig(figdir / "2-label-penalty.png"); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(7, 3))
@@ -205,15 +188,12 @@ def stat_values(res: dict | None, n: int) -> dict:
     q = res["quality"]
     return {
         "status": f"Live results: n = {res['n']} ({res['n_fr']} in French, {res['n_en']} in English), updated {res['updated']}.",
-        "n": str(res["n"]), "use_weekly": f"{res['use_weekly_pct']}%", "worried": f"{res['worried_pct']}%",
-        "excited": f"{res['excited_pct']}%", "recommended": f"{res['recommended_pct']}%",
+        "n": str(res["n"]), "use_weekly": f"{res['use_weekly_pct']}%",
         "like_less": f"{res['like_less_pct']}%", "users_like_less": f"{res['users_who_like_less_pct']}%",
-        "tired": f"{res['tired_pct']}%", "suspected": f"{res['suspected_pct']}%",
         "confident": f"{res['confident_pct']}%", "spot": f"{res['spot_accuracy_pct']}%",
         "spot_confident": f"{res['spot_accuracy_confident_pct']}%",
         "quality_human": f"{q['human']}", "quality_ai": f"{q['ai']}", "quality_gap_pct": f"{q['gap_pct']}%",
-        "quality_p": pval(q["p"]), "effort_human": f"{res['effort']['human']}", "effort_ai": f"{res['effort']['ai']}",
-        "share_human": f"{res['share']['human']}%", "share_ai": f"{res['share']['ai']}%",
+        "quality_p": pval(q["p"]),
         "ok_me": f"{res['ok_me_pct']}%", "ok_others": f"{res['ok_others_pct']}%",
     }
 

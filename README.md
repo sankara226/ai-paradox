@@ -31,9 +31,9 @@ To test this, I didn't want to only quote other people's studies. I ran my own s
 
 AI isn't a niche anymore. Companies put "AI-powered" on products that barely changed, schools went from banning it to teaching it, and every second post on LinkedIn is a prompt tip.
 
-In my survey, <!--stat:use_weekly-->–<!--/stat--> of respondents use AI tools at least once a week, and <!--stat:recommended-->–<!--/stat--> have already recommended an AI tool to someone or shared content promoting it. But only <!--stat:excited-->–<!--/stat--> say AI in their daily life makes them mostly excited, while <!--stat:worried-->–<!--/stat--> say it makes them mostly worried.
+In my survey, <!--stat:use_weekly-->–<!--/stat--> of respondents use AI tools at least once a week.
 
-![How often people use AI and how it makes them feel](figures/1-use-and-feeling.png)
+![How often people use AI](figures/1-use-and-feeling.png)
 
 This matches what bigger surveys find. Pew Research asked 5,023 American adults in June 2025: half said they were more concerned than excited about AI, up from 37% in 2021, and only 10% were more excited than concerned.
 
@@ -45,11 +45,11 @@ The first half of the paradox has a name in research: the **AI disclosure penalt
 
 Studies keep finding this. Manav Raj, Justin Berg and Rob Seamans found readers rated identical creative writing lower when it was labeled as AI-written, across a long series of experiments. Oliver Schilke and Martin Reimann ran 13 experiments with more than 5,000 people and found that disclosing AI use made people trust you less, even when the disclosure said AI only proofread the work.
 
-I tested it myself. Every respondent saw the same four pieces: a festival illustration, a café caption, a very short story and a sneaker ad script. Above each piece was a label, "made by a person" or "made with AI", picked at random. Two pieces got each label. Everyone saw exactly the same content, so any difference comes from the label alone.
+I tested it myself. Every respondent saw the same three pieces: a café caption, a very short story and a sneaker ad script. Above each piece was a label, "made by a person" or "made with AI", picked at random, with at least one of each. Everyone saw exactly the same content, so any difference comes from the label alone.
 
 ![Ratings of identical content by label](figures/2-label-penalty.png)
 
-Pieces labeled "made by a person" scored <!--stat:quality_human-->–<!--/stat--> out of 7 on quality. The same pieces labeled "made with AI" scored <!--stat:quality_ai-->–<!--/stat-->. That's a gap of <!--stat:quality_gap_pct-->–<!--/stat--> (<!--stat:quality_p-->–<!--/stat-->). The gap on perceived effort was bigger: <!--stat:effort_human-->–<!--/stat--> against <!--stat:effort_ai-->–<!--/stat-->. And <!--stat:share_human-->–<!--/stat--> would share a piece labeled human, against <!--stat:share_ai-->–<!--/stat--> for the AI label.
+Pieces labeled "made by a person" scored <!--stat:quality_human-->–<!--/stat--> out of 7 on quality. The same pieces labeled "made with AI" scored <!--stat:quality_ai-->–<!--/stat-->. That's a gap of <!--stat:quality_gap_pct-->–<!--/stat--> (<!--stat:quality_p-->–<!--/stat-->).
 
 ### Why the label hurts
 
@@ -57,7 +57,7 @@ The label says nothing about quality. It says something about **effort**.
 
 Psychologists call this the **effort heuristic**. In a 2004 study, Justin Kruger and his colleagues showed people the same poem or painting and told them it took either a short or a long time to make. People rated the "long time" version as better and worth more.
 
-AI breaks this shortcut. "Made with AI" sounds like "took no effort," so people discount the result even when it's good. The effort gap in my data is the clearest sign of it.
+AI breaks this shortcut. "Made with AI" sounds like "took no effort," so people discount the result even when it's good.
 
 There's a second layer: finding out something was AI-made can feel like a small lie. You thought a person was talking to you, and it was partly a machine. That's why Schilke and Reimann found trust dropped even further when AI use was exposed by someone else than when it was admitted.
 
@@ -67,17 +67,15 @@ If the paradox were only about labels, it would just be a bias. But there's a se
 
 In December 2025, Merriam-Webster named **"slop"** its word of the year: low-quality digital content, usually produced in large amounts with AI. The editors said the word shows mockery more than fear. People aren't scared of slop. They're sick of it.
 
-In my survey, <!--stat:tired-->–<!--/stat--> agree they're tired of AI-generated content in their feeds.
-
 Slop is easy to recognize once you've seen enough of it: glossy, too-smooth images, captions that start with "in today's fast-paced world," posts with one sentence per line and a lesson at the end. The problem isn't that AI made it. It's that it costs almost nothing to make, so it's made in huge volume, and platforms reward volume.
 
 That fatigue is a fair reaction to a feed that got worse.
 
 ## 4. The collision: everyone is a detector, few are good at it
 
-Fatigue turns people into amateur detectors. After months of slop, everyone learns the tells, and spotting AI becomes a small social game. <!--stat:suspected-->–<!--/stat--> of my respondents have already thought or said "this is AI" about someone's content, and <!--stat:confident-->–<!--/stat--> say they can tell when content was made by AI.
+Fatigue turns people into amateur detectors. After months of slop, everyone learns the tells, and spotting AI becomes a small social game. <!--stat:confident-->–<!--/stat--> of my respondents say they can tell when content was made by AI.
 
-So I tested that too. Respondents read four short texts, two written by people and two by AI, and guessed which was which.
+So I tested that too. Respondents read three short texts, two written by people and one by AI, and guessed which was which.
 
 ![Accuracy at spotting AI text](figures/3-spot-the-ai.png)
 
@@ -133,10 +131,11 @@ The way out isn't to stop using AI or to stop judging it. It's to judge the righ
 
 ## Method
 
-- **Survey:** anonymous online questionnaire, about 5 minutes, in French and English ([questions](docs/questions.js), [take it](https://sankara226.github.io/ai-paradox/)). Mostly shared in France through school, Instagram and LinkedIn, so the sample is young and French-leaning. It is not representative of any population.
+- **Survey:** anonymous online questionnaire, about 4 minutes, in French and English ([questions](docs/questions.js), [take it](https://sankara226.github.io/ai-paradox/)). Mostly shared in France through school, Instagram and LinkedIn, so the sample is young and French-leaning. It is not representative of any population.
 - **Respondents:** <!--stat:n-->–<!--/stat--> valid answers. Answers completed in under 60 seconds are removed.
-- **Label test:** each person rates the same 4 pieces. Each piece gets a random label, 2 "person" and 2 "AI". The penalty is each person's average for human-labeled pieces minus their average for AI-labeled pieces, tested with a one-sample t-test. Respondents are told at the end that the labels were random.
-- **Spot the AI:** 4 short texts, 2 written by people and 2 by AI.
+- **Label test:** each person rates the same 3 pieces. Each piece gets a random label, with at least one "person" and one "AI". The penalty is each person's average for human-labeled pieces minus their average for AI-labeled pieces, tested with a one-sample t-test. Respondents are told at the end that the labels were random.
+- **Spot the AI:** 3 short texts, 2 written by people and 1 by AI.
+- **Versions:** the first answers (version 1) used a longer form with a fourth piece, a fourth text and more questions. Only the questions kept in the current form are analysed.
 - **Updates:** a [GitHub Action](.github/workflows/update.yml) pulls new answers every day, reruns [the analysis](analysis/analysis.py), redraws the charts and rebuilds the PDF. Results appear once there are 30 answers.
 - **Limits:** small convenience sample, self-reported attitudes, and short pieces that don't cover every kind of content. Treat the numbers as a pilot, not as proof for everyone.
 

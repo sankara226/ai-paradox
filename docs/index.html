@@ -104,6 +104,8 @@
   button.primary:disabled { opacity: .5; cursor: wait; }
   .err { color: var(--danger); font-size: 15px; min-height: 0; margin: 0 0 10px; text-align: center; }
   .err:empty { display: none; }
+  textarea { width: 100%; box-sizing: border-box; background: var(--card, #1c1c1e); color: inherit; border: 0; border-radius: 12px; padding: 12px; font: 17px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; resize: vertical; }
+  .opt { color: var(--muted); font-weight: 400; }
   .hp { position: absolute; left: -9999px; }
   a { color: var(--accent); text-decoration: none; font-weight: 600; }
   .done p { color: var(--muted); }
@@ -138,13 +140,14 @@ const started = Date.now();
 const answers = {};
 let step = 0;
 
-// Random label per piece, always 2 human and 2 AI, shuffled.
-const labels = ["human", "human", "ai", "ai"].sort(() => Math.random() - 0.5);
+// Random label per piece, always at least one human and one AI, shuffled.
+const labels = ["human", "ai", Math.random() < 0.5 ? "human" : "ai"].sort(() => Math.random() - 0.5);
 S.blockB.forEach((p, i) => answers[p.id + "_label"] = labels[i]);
 
 const t = k => S.ui[lang][k];
 const app = document.getElementById("app");
 app.addEventListener("change", collect);
+app.addEventListener("input", collect);
 
 function renderLang() {
   const el = document.getElementById("lang");
@@ -168,7 +171,7 @@ const steps = [
   () => `<h1>${t("title")}</h1><p class="lead">${t("intro")}</p>
     <label class="consent"><span>${t("consent")}</span><input type="checkbox" role="switch" id="consent" ${answers.consent ? "checked" : ""}></label>
     <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">`,
-  () => `<h2>${t("blockA")}</h2>` + S.blockA.map(x => q(x[lang].q,
+  () => `<h2>${t("blockA")}</h2>` + [...S.blockA, ...S.blockD].map(x => q(x[lang].q + (x.optional ? ` <span class="opt">· ${t("optional")}</span>` : ""),
     x.type === "scale" ? scale(x.id, 5, [S.scale[lang][0], S.scale[lang][4]]) : opts(x.id, x[lang].o))).join(""),
   () => `<h2>${t("blockB")}</h2><p class="lead">${t("blockBIntro")}</p>` + S.blockB.map(p => {
     const c = p[lang], Q = S.blockBQuestions[lang];
@@ -176,29 +179,27 @@ const steps = [
     const media = p.kind === "image" ? `<img src="${p.src}" alt="${esc(c.caption)}">` : `<blockquote>${esc(c.body)}</blockquote>`;
     return `<div class="q"><div class="piece"><span class="tag ${answers[p.id + "_label"]}">${tag}</span><small>${esc(c.caption)}</small>${media}</div>
       <p class="sub">${Q.quality}</p>${scale(p.id + "_quality", 7)}
-      <p class="sub">${Q.effort}</p>${scale(p.id + "_effort", 7)}
-      <p class="sub">${Q.share}</p>${opts(p.id + "_share", Q.shareO)}</div>`;
+</div>`;
   }).join(""),
-  () => `<h2>${t("blockC")}</h2><p class="lead">${t("blockCIntro")}</p>` + S.blockC.map(c => {
+  () => `<h2>${t("blockC")}</h2>` + S.blockC.map(c => {
     const Q = S.blockCQuestions[lang];
     return `<div class="q"><div class="piece"><blockquote>${esc(c[lang].body)}</blockquote></div>
-      <p class="sub">${Q.guess}</p>${opts(c.id + "_guess", Q.o)}
-      <p class="sub">${Q.conf}</p>${scale(c.id + "_conf", 5)}</div>`;
-  }).join(""),
-  () => `<h2>${t("blockD")}</h2>` + S.blockD.map(x => q(x[lang].q, opts(x.id, x[lang].o))).join("")
+      <p class="sub">${Q.guess}</p>${opts(c.id + "_guess", Q.o)}</div>`;
+  }).join("") + q(S.open[lang].q + ` <span class="opt">· ${t("optional")}</span>`,
+    `<textarea id="why" rows="3" maxlength="500" placeholder="${S.open[lang].ph}">${esc(answers[S.open.id] || "")}</textarea>`)
 ];
 
 function required() {
   if (step === 0) return ["consent"];
-  if (step === 1) return S.blockA.map(x => x.id);
-  if (step === 2) return S.blockB.flatMap(p => [p.id + "_quality", p.id + "_effort", p.id + "_share"]);
-  if (step === 3) return S.blockC.flatMap(c => [c.id + "_guess", c.id + "_conf"]);
-  return S.blockD.map(x => x.id);
+  if (step === 1) return S.blockA.filter(x => !x.optional).map(x => x.id);
+  if (step === 2) return S.blockB.map(p => p.id + "_quality");
+  return S.blockC.map(c => c.id + "_guess");
 }
 
 function collect() {
   app.querySelectorAll("input[type=radio]:checked").forEach(i => answers[i.name] = Number(i.value));
   const c = document.getElementById("consent"); if (c) answers.consent = c.checked;
+  const w = document.getElementById("why"); if (w) answers[S.open.id] = w.value.trim() || undefined;
   const hp = document.getElementById("website"); if (hp && hp.value) answers.hp = 1;
 }
 
@@ -221,7 +222,7 @@ function render() {
 async function send() {
   const btn = document.getElementById("go"); btn.disabled = true;
   const seconds = Math.round((Date.now() - started) / 1000);
-  const row = { ...answers, lang, seconds, version: 1 };
+  const row = { ...answers, lang, seconds, version: 3 };
   delete row.consent;
   // Bots and rushed answers are flagged, not sent.
   if (row.hp || seconds < MIN_SECONDS) { done(); return; }
