@@ -1,1 +1,5 @@
 received_at,version,lang,seconds,a1_use,a2_recommend,a3_feeling,a4_like_less,a5_tired,a6_ok_me,a7_ok_others,a8_suspected,a9_confident,b1_label,b1_quality,b1_effort,b1_share,b2_label,b2_quality,b2_effort,b2_share,b3_label,b3_quality,b3_effort,b3_share,b4_label,b4_quality,b4_effort,b4_share,c1_guess,c1_conf,c2_guess,c2_conf,c3_guess,c3_conf,c4_guess,c4_conf,d1_age,d2_status,d3_country
+2026-12-15,1,fr,492,2,0,2,3,0,4,4,0,0,ai,0,1,1,human,1,0,1,human,2,2,1,ai,0,0,1,0,4,1,2,0,2,1,2,4,2,0
+2026-12-15,1,fr,325,2,0,2,1,2,4,0,0,1,ai,1,0,1,ai,5,3,0,human,5,4,0,human,4,5,0,0,3,1,0,0,2,0,0,4,1,0
+2026-12-15,1,fr,367,3,0,2,2,3,4,0,0,3,human,2,4,0,human,1,2,1,ai,6,1,0,ai,6,1,0,1,3,0,3,1,3,0,2,1,0,0
+2026-12-15,1,fr,357,3,0,0,1,2,4,4,0,4,human,0,0,1,human,0,0,1,ai,2,0,1,ai,0,0,1,0,4,1,4,0,4,1,4,1,0,0

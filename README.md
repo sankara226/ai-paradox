@@ -4,7 +4,7 @@
 
 **[Read as PDF](paper/ai-paradox.pdf)** | **[Take the survey](https://sankara226.github.io/ai-paradox/)** | [Raw data](data/responses.csv) | [Method](#method)
 
-> <!--stat:status-->Collecting answers: 0 so far, results appear from 30.<!--/stat-->
+> <!--stat:status-->Collecting answers: 4 so far, results appear from 30.<!--/stat-->
 
 The numbers in this essay come from an open survey and update automatically every day. The text around them was written when the survey launched. If the data starts saying something else, I'll rewrite the text.
 
